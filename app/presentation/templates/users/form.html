@@ -1,0 +1,41 @@
+{% set editing = user is defined and user %}
+<div class="modal-overlay" onclick="if(event.target===this)this.remove()">
+    <div class="modal">
+        <h2>{{ "Editar Usuario" if editing else "Novo Usuario" }}</h2>
+        <form
+            {% if editing %}
+            hx-put="/users/{{ user.id }}"
+            {% else %}
+            hx-post="/users/"
+            {% endif %}
+            hx-target="#user-list"
+            hx-swap="outerHTML"
+            hx-on::after-request="this.closest('.modal-overlay')?.remove()"
+        >
+            <div class="form-group">
+                <label for="name">Nome completo</label>
+                <input type="text" id="name" name="name" value="{{ user.name if editing else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="nickname">Apelido</label>
+                <input type="text" id="nickname" name="nickname" value="{{ user.nickname if editing else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Telefone (WhatsApp)</label>
+                <input type="tel" id="phone" name="phone" value="{{ user.phone if editing else '' }}" placeholder="+5511999999999" required>
+            </div>
+            {% if editing %}
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="active" value="true" {{ "checked" if user.active }}>
+                    Ativo
+                </label>
+            </div>
+            {% endif %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                <button type="button" class="btn" onclick="this.closest('.modal-overlay').remove()">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,50 @@
+{% set editing = medication is defined and medication %}
+<div class="modal-overlay" onclick="if(event.target===this)this.remove()">
+    <div class="modal">
+        <h2>{{ "Editar Medicamento" if editing else "Novo Medicamento" }}</h2>
+        <form
+            {% if editing %}
+            hx-put="/medications/{{ medication.id }}"
+            {% else %}
+            hx-post="/medications/"
+            {% endif %}
+            hx-target="#med-list"
+            hx-swap="outerHTML"
+            hx-on::after-request="this.closest('.modal-overlay')?.remove()"
+        >
+            <div class="form-group">
+                <label for="name">Nome</label>
+                <input type="text" id="name" name="name" value="{{ medication.name if editing else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="default_unit">Unidade padrao</label>
+                <select id="default_unit" name="default_unit">
+                    {% for unit in ["comprimido", "mg", "ml", "gotas", "capsula"] %}
+                    <option value="{{ unit }}" {{ "selected" if editing and medication.default_unit == unit }}>{{ unit }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="description">Descricao</label>
+                <textarea id="description" name="description" rows="2">{{ medication.description if editing else '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="purchase_location_id">Local de compra</label>
+                <select id="purchase_location_id" name="purchase_location_id">
+                    <option value="">— Nenhum —</option>
+                    {% for loc in locations %}
+                    <option value="{{ loc.id }}" {{ "selected" if editing and medication.purchase_location_id == loc.id }}>{{ loc.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="delivery_lead_time_days">Prazo de entrega (dias)</label>
+                <input type="number" id="delivery_lead_time_days" name="delivery_lead_time_days" min="0" value="{{ medication.delivery_lead_time_days if editing else 0 }}">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                <button type="button" class="btn" onclick="this.closest('.modal-overlay').remove()">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>

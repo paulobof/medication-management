@@ -1,0 +1,106 @@
+{% set editing = prescription is defined and prescription %}
+<div class="modal-overlay" onclick="if(event.target===this)this.remove()">
+    <div class="modal modal-lg">
+        <h2>{{ "Editar Prescricao" if editing else "Nova Prescricao" }}</h2>
+        <form
+            {% if editing %}
+            hx-put="/prescriptions/{{ prescription.id }}"
+            {% else %}
+            hx-post="/prescriptions/"
+            {% endif %}
+            hx-target="#presc-list"
+            hx-swap="outerHTML"
+            hx-on::after-request="this.closest('.modal-overlay')?.remove()"
+        >
+            {% if not editing %}
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="user_id">Usuario</label>
+                    <select id="user_id" name="user_id" required>
+                        <option value="">Selecione...</option>
+                        {% for u in users %}
+                        <option value="{{ u.id }}">{{ u.nickname or u.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="medication_id">Medicamento</label>
+                    <select id="medication_id" name="medication_id" required>
+                        <option value="">Selecione...</option>
+                        {% for m in medications %}
+                        <option value="{{ m.id }}">{{ m.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dosage_value">Quantidade</label>
+                    <input type="number" id="dosage_value" name="dosage_value" step="0.5" min="0.5" value="{{ prescription.dosage_value if editing else 1 }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="dosage_unit">Unidade</label>
+                    <select id="dosage_unit" name="dosage_unit">
+                        {% for unit in ["comprimido", "mg", "ml", "gotas", "capsula"] %}
+                        <option value="{{ unit }}" {{ "selected" if editing and prescription.dosage_unit == unit }}>{{ unit }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="schedule_type">Frequencia</label>
+                    <select id="schedule_type" name="schedule_type">
+                        {% set stype = prescription.schedule.type if editing and prescription.schedule else "daily" %}
+                        <option value="daily" {{ "selected" if stype == "daily" }}>Diario</option>
+                        <option value="interval_hours" {{ "selected" if stype == "interval_hours" }}>A cada X horas</option>
+                        <option value="weekly" {{ "selected" if stype == "weekly" }}>Semanal</option>
+                        <option value="monthly" {{ "selected" if stype == "monthly" }}>Mensal</option>
+                        <option value="interval_days" {{ "selected" if stype == "interval_days" }}>A cada X dias</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="schedule_extra">Detalhe (dias/horas)</label>
+                    <input type="text" id="schedule_extra" name="schedule_extra" placeholder="Ex: 8 ou 1,3,5" value="{{ prescription.schedule.get('every', '') or ','.join(prescription.schedule.get('days', [])|map('string')) if editing and prescription.schedule else '' }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="time_slots">Horarios (separados por virgula)</label>
+                <input type="text" id="time_slots" name="time_slots" placeholder="08:00,14:00,20:00" value="{{ prescription.time_slots if editing else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="instructions">Instrucoes</label>
+                <textarea id="instructions" name="instructions" rows="2" placeholder="Ex: tomar em jejum">{{ prescription.instructions if editing else '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="storage_location_id">Local de armazenamento</label>
+                <select id="storage_location_id" name="storage_location_id">
+                    <option value="">— Nenhum —</option>
+                    {% for loc in locations %}
+                    <option value="{{ loc.id }}" {{ "selected" if editing and prescription.storage_location_id == loc.id }}>{{ loc.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            {% if editing %}
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="active" value="true" {{ "checked" if prescription.active }}>
+                    Ativa
+                </label>
+            </div>
+            {% endif %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                <button type="button" class="btn" onclick="this.closest('.modal-overlay').remove()">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>

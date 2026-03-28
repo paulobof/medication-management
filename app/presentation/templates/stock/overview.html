@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Estoque — MedControl{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Estoque</h1>
+</div>
+
+<div id="stock-view" hx-get="/stock/" hx-trigger="stockChanged from:body" hx-swap="outerHTML">
+    {% if forecasts %}
+    <div class="cards-grid">
+        {% for f in forecasts %}
+        <div class="card {{ 'card-alert' if f.needs_reorder else '' }}">
+            <div class="card-header">
+                <strong>{{ f.medication_name }}</strong>
+                {% if f.needs_reorder %}
+                <span class="badge badge-danger">Repor!</span>
+                {% else %}
+                <span class="badge badge-success">OK</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="stock-info">
+                    <div class="stock-qty">
+                        <span class="big-number">{{ f.current_quantity|round(1) }}</span>
+                        <span class="unit">{{ f.unit }}</span>
+                    </div>
+                    <div class="stock-details">
+                        <p>Consumo: {{ f.daily_consumption_rate|round(2) }}/dia</p>
+                        {% if f.days_until_empty != float('inf') %}
+                        <p>Dura: <strong>{{ f.days_until_empty|round(0)|int }}</strong> dias</p>
+                        {% else %}
+                        <p>Sem consumo ativo</p>
+                        {% endif %}
+                        {% if f.reorder_date %}
+                        <p>Pedir ate: {{ f.reorder_date.strftime("%d/%m/%Y") }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <form hx-post="/stock/adjust" hx-target="#stock-view" hx-swap="outerHTML" class="inline-form">
+                    <input type="hidden" name="medication_id" value="{{ f.medication_id }}">
+                    <input type="number" name="amount" step="1" placeholder="+/-" class="input-sm" required>
+                    <button type="submit" class="btn btn-sm">Ajustar</button>
+                </form>
+                <form hx-post="/stock/purchase" hx-target="#stock-view" hx-swap="outerHTML" class="inline-form">
+                    <input type="hidden" name="medication_id" value="{{ f.medication_id }}">
+                    <input type="number" name="quantity" step="1" min="1" placeholder="Qtd" class="input-sm" required>
+                    <button type="submit" class="btn btn-sm btn-primary">Compra</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-msg">Nenhum estoque registrado. Cadastre medicamentos e registre compras.</p>
+    {% endif %}
+</div>
+{% endblock %}

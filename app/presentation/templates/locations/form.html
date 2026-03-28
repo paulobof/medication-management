@@ -1,0 +1,44 @@
+{% set editing = location is defined and location %}
+<div class="modal-overlay" onclick="if(event.target===this)this.remove()">
+    <div class="modal">
+        <h2>{{ "Editar Local" if editing else "Novo Local" }}</h2>
+        <form
+            {% if editing %}
+            hx-put="/locations/{{ location.id }}"
+            {% else %}
+            hx-post="/locations/"
+            {% endif %}
+            hx-target="#loc-list"
+            hx-swap="outerHTML"
+            hx-on::after-request="this.closest('.modal-overlay')?.remove()"
+        >
+            <div class="form-group">
+                <label for="name">Nome</label>
+                <input type="text" id="name" name="name" value="{{ location.name if editing else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="location_type">Tipo</label>
+                <select id="location_type" name="location_type">
+                    <option value="storage" {{ "selected" if editing and location.location_type == "storage" }}>Armazenamento</option>
+                    <option value="purchase" {{ "selected" if editing and location.location_type == "purchase" }}>Compra</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="address">Endereco</label>
+                <input type="text" id="address" name="address" value="{{ location.address if editing else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="website">Website</label>
+                <input type="url" id="website" name="website" value="{{ location.website if editing else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="phone">Telefone</label>
+                <input type="tel" id="phone" name="phone" value="{{ location.phone if editing else '' }}">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                <button type="button" class="btn" onclick="this.closest('.modal-overlay').remove()">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>

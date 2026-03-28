@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Usuarios — MedControl{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Usuarios</h1>
+    <a href="/users/new" class="btn btn-primary" hx-get="/users/new" hx-target="#modal-area" hx-swap="innerHTML">Novo Usuario</a>
+</div>
+
+<div id="user-list" hx-get="/users/" hx-trigger="userChanged from:body" hx-swap="outerHTML">
+    {% if users %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Apelido</th>
+                    <th>Telefone</th>
+                    <th>Status</th>
+                    <th>Acoes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.nickname }}</td>
+                    <td>{{ user.phone }}</td>
+                    <td><span class="badge {{ 'badge-success' if user.active else 'badge-muted' }}">{{ "Ativo" if user.active else "Inativo" }}</span></td>
+                    <td class="actions">
+                        <a href="/users/{{ user.id }}/edit" class="btn btn-sm" hx-get="/users/{{ user.id }}/edit" hx-target="#modal-area" hx-swap="innerHTML">Editar</a>
+                        <button class="btn btn-sm btn-danger" hx-delete="/users/{{ user.id }}" hx-confirm="Desativar {{ user.name }}?">Desativar</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">Nenhum usuario cadastrado.</p>
+    {% endif %}
+</div>
+
+<div id="modal-area"></div>
+{% endblock %}

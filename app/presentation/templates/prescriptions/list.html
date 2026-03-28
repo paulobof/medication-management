@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Prescricoes — MedControl{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Prescricoes</h1>
+    <a href="/prescriptions/new" class="btn btn-primary" hx-get="/prescriptions/new" hx-target="#modal-area" hx-swap="innerHTML">Nova Prescricao</a>
+</div>
+
+<div id="presc-list" hx-get="/prescriptions/" hx-trigger="prescriptionChanged from:body" hx-swap="outerHTML">
+    {% if prescriptions %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Medicamento</th>
+                    <th>Dosagem</th>
+                    <th>Horarios</th>
+                    <th>Status</th>
+                    <th>Acoes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in prescriptions %}
+                {% set user = users.get(p.user_id) %}
+                {% set med = medications.get(p.medication_id) %}
+                <tr>
+                    <td>{{ user.nickname if user else "—" }}</td>
+                    <td>{{ med.name if med else "—" }}</td>
+                    <td>{{ p.dosage_value|int }} {{ p.dosage_unit }}</td>
+                    <td>{{ p.time_slots or "—" }}</td>
+                    <td><span class="badge {{ 'badge-success' if p.active else 'badge-muted' }}">{{ "Ativa" if p.active else "Inativa" }}</span></td>
+                    <td class="actions">
+                        <a href="/prescriptions/{{ p.id }}/edit" class="btn btn-sm" hx-get="/prescriptions/{{ p.id }}/edit" hx-target="#modal-area" hx-swap="innerHTML">Editar</a>
+                        <button class="btn btn-sm btn-danger" hx-delete="/prescriptions/{{ p.id }}" hx-confirm="Excluir prescricao?">Excluir</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">Nenhuma prescricao cadastrada.</p>
+    {% endif %}
+</div>
+
+<div id="modal-area"></div>
+{% endblock %}

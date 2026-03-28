@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Medicamentos — MedControl{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Medicamentos</h1>
+    <a href="/medications/new" class="btn btn-primary" hx-get="/medications/new" hx-target="#modal-area" hx-swap="innerHTML">Novo Medicamento</a>
+</div>
+
+<div id="med-list" hx-get="/medications/" hx-trigger="medicationChanged from:body" hx-swap="outerHTML">
+    {% if medications %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Unidade</th>
+                    <th>Descricao</th>
+                    <th>Lead Time</th>
+                    <th>Acoes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for med in medications %}
+                <tr>
+                    <td>{{ med.name }}</td>
+                    <td>{{ med.default_unit }}</td>
+                    <td>{{ med.description or "—" }}</td>
+                    <td>{{ med.delivery_lead_time_days }} dias</td>
+                    <td class="actions">
+                        <a href="/medications/{{ med.id }}/edit" class="btn btn-sm" hx-get="/medications/{{ med.id }}/edit" hx-target="#modal-area" hx-swap="innerHTML">Editar</a>
+                        <button class="btn btn-sm btn-danger" hx-delete="/medications/{{ med.id }}" hx-confirm="Excluir {{ med.name }}?">Excluir</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">Nenhum medicamento cadastrado.</p>
+    {% endif %}
+</div>
+
+<div id="modal-area"></div>
+{% endblock %}

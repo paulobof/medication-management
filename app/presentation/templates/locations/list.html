@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Locais — MedControl{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Locais</h1>
+    <a href="/locations/new" class="btn btn-primary" hx-get="/locations/new" hx-target="#modal-area" hx-swap="innerHTML">Novo Local</a>
+</div>
+
+<div id="loc-list" hx-get="/locations/" hx-trigger="locationChanged from:body" hx-swap="outerHTML">
+    {% if locations %}
+    <div class="cards-grid">
+        {% for loc in locations %}
+        <div class="card">
+            <div class="card-header">
+                <strong>{{ loc.name }}</strong>
+                <span class="badge {{ 'badge-info' if loc.location_type == 'storage' else 'badge-accent' }}">
+                    {{ "Armazenamento" if loc.location_type == "storage" else "Compra" }}
+                </span>
+            </div>
+            <div class="card-body">
+                {% if loc.address %}<p>{{ loc.address }}</p>{% endif %}
+                {% if loc.phone %}<p>Tel: {{ loc.phone }}</p>{% endif %}
+                {% if loc.website %}<p><a href="{{ loc.website }}" target="_blank">{{ loc.website }}</a></p>{% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="/locations/{{ loc.id }}/edit" class="btn btn-sm" hx-get="/locations/{{ loc.id }}/edit" hx-target="#modal-area" hx-swap="innerHTML">Editar</a>
+                <button class="btn btn-sm btn-danger" hx-delete="/locations/{{ loc.id }}" hx-confirm="Excluir {{ loc.name }}?">Excluir</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-msg">Nenhum local cadastrado.</p>
+    {% endif %}
+</div>
+
+<div id="modal-area"></div>
+{% endblock %}

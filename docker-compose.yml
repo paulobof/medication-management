@@ -1,0 +1,34 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - app_data:/app/data
+    env_file:
+      - .env
+    depends_on:
+      - waha
+
+  waha:
+    image: devlikeapro/waha:noweb
+    restart: unless-stopped
+    ports:
+      - "3002:3000"
+    environment:
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+      - WHATSAPP_API_KEY=${WAHA_API_KEY}
+      - WHATSAPP_SWAGGER_ENABLED=true
+      - WHATSAPP_SWAGGER_USERNAME=admin
+      - WHATSAPP_SWAGGER_PASSWORD=${WAHA_API_KEY}
+      - WHATSAPP_HOOK_MEDIA_DOWNLOAD=true
+      - WAHA_WORKER_RESTART_SESSIONS=true
+    volumes:
+      - waha_sessions:/app/.sessions
+      - waha_media:/app/media
+
+volumes:
+  app_data:
+  waha_sessions:
+  waha_media:

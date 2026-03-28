@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MedControl{% endblock %}</title>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">MedControl</a>
+            <button class="nav-toggle" onclick="this.closest('.navbar').classList.toggle('open')">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links">
+                <a href="/" class="nav-link">Inicio</a>
+                <a href="/users/" class="nav-link">Usuarios</a>
+                <a href="/medications/" class="nav-link">Medicamentos</a>
+                <a href="/locations/" class="nav-link">Locais</a>
+                <a href="/prescriptions/" class="nav-link">Prescricoes</a>
+                <a href="/stock/" class="nav-link">Estoque</a>
+                <a href="/settings/" class="nav-link">Configuracoes</a>
+            </div>
+        </div>
+    </nav>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

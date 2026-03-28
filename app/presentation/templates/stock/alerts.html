@@ -1,0 +1,21 @@
+{% if forecasts %}
+<div class="alerts-grid">
+    {% for f in forecasts %}
+    <div class="card card-alert">
+        <div class="card-header">
+            <strong>{{ f.medication_name }}</strong>
+            <span class="badge badge-danger">Repor!</span>
+        </div>
+        <div class="card-body">
+            <p>Restam: <strong>{{ f.current_quantity|round(1) }}</strong> {{ f.unit }}</p>
+            <p>Dura: <strong>{{ f.days_until_empty|round(0)|int }}</strong> dias</p>
+            {% if f.reorder_date %}
+            <p>Pedir ate: {{ f.reorder_date.strftime("%d/%m/%Y") }}</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty-msg success-msg">Nenhum alerta de estoque.</p>
+{% endif %}

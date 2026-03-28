@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}MedControl — Painel{% endblock %}
+{% block content %}
+<h1>Painel</h1>
+
+<section class="dashboard-section">
+    <h2>Medicamentos por Usuario</h2>
+    {% for user in users %}
+    <div class="card">
+        <div class="card-header">
+            <strong>{{ user.nickname or user.name }}</strong>
+            <span class="badge">{{ user_prescriptions.get(user.id, [])|length }} med.</span>
+        </div>
+        <div class="card-body">
+            {% set presc_list = user_prescriptions.get(user.id, []) %}
+            {% if presc_list %}
+            <ul class="med-list">
+                {% for item in presc_list %}
+                <li>
+                    <span class="med-name">{{ item.medication.name }}</span>
+                    <span class="med-dosage">{{ item.prescription.dosage_value|int }} {{ item.prescription.dosage_unit }}</span>
+                    {% if item.prescription.time_slots %}
+                    <span class="med-times">{{ item.prescription.time_slots }}</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="empty-msg">Nenhuma prescricao ativa.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% if not users %}
+    <p class="empty-msg">Nenhum usuario cadastrado. <a href="/users/">Cadastrar</a></p>
+    {% endif %}
+</section>
+
+<section class="dashboard-section">
+    <h2>Alertas de Estoque</h2>
+    {% set alerts = forecasts|selectattr("needs_reorder")|list %}
+    {% if alerts %}
+    <div class="alerts-grid">
+        {% for f in alerts %}
+        <div class="card card-alert">
+            <div class="card-header">
+                <strong>{{ f.medication_name }}</strong>
+                <span class="badge badge-danger">Repor!</span>
+            </div>
+            <div class="card-body">
+                <p>Restam: <strong>{{ f.current_quantity|round(1) }}</strong> {{ f.unit }}</p>
+                <p>Consumo: {{ f.daily_consumption_rate|round(2) }}/dia</p>
+                <p>Acaba em: <strong>{{ f.days_until_empty|round(0)|int }}</strong> dias</p>
+                {% if f.reorder_date %}
+                <p>Pedir ate: <strong>{{ f.reorder_date.strftime("%d/%m/%Y") }}</strong></p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-msg success-msg">Todos os estoques estao OK.</p>
+    {% endif %}
+</section>
+{% endblock %}

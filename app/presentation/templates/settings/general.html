@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Configuracoes — MedControl{% endblock %}
+{% block content %}
+<h1>Configuracoes</h1>
+
+{% if saved is defined and saved %}
+<div class="alert alert-success">Configuracoes salvas com sucesso!</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header"><strong>WhatsApp</strong></div>
+    <div class="card-body">
+        <form method="post" action="/settings/">
+            <div class="form-group">
+                <label for="stock_alert_group_id">ID do Grupo para Alertas de Estoque</label>
+                <input type="text" id="stock_alert_group_id" name="stock_alert_group_id" value="{{ stock_alert_group_id }}" placeholder="Ex: 120363012345678901@g.us">
+                <small class="form-hint">O ID do grupo do WhatsApp onde os alertas de estoque serao enviados.</small>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
